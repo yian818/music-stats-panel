@@ -114,4 +114,4 @@ const PlayStatsChart: React.FC<PlayStatsChartProps> = ({ data, loading = false }
   );
 };
 
-export default PlayStatsChart;
+export default React.memo(PlayStatsChart);

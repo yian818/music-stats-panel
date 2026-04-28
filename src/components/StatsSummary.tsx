@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StatsSummaryProps } from '../types';
 import { formatDurationToHours } from '../data/mockData';
 
@@ -8,7 +8,7 @@ const StatsSummary: React.FC<StatsSummaryProps> = ({
   totalDuration,
   favoriteCount,
 }) => {
-  const stats = [
+  const stats = useMemo(() => [
     {
       icon: '🎵',
       title: '总歌曲数',
@@ -33,7 +33,7 @@ const StatsSummary: React.FC<StatsSummaryProps> = ({
       value: favoriteCount,
       label: '首收藏',
     },
-  ];
+  ], [totalSongs, totalPlayCount, totalDuration, favoriteCount]);
 
   return (
     <div className="dashboard-grid">
@@ -48,4 +48,4 @@ const StatsSummary: React.FC<StatsSummaryProps> = ({
   );
 };
 
-export default StatsSummary;
+export default React.memo(StatsSummary);

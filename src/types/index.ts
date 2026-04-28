@@ -64,6 +64,7 @@ export interface SongListProps {
   songs: Song[];
   onToggleFavorite: (id: string) => void;
   loading?: boolean;
+  favoritesLoading?: Set<string>;
 }
 
 export interface PlayStatsChartProps {

@@ -107,4 +107,4 @@ const PopularityChart: React.FC<PopularityChartProps> = ({ data, loading = false
   );
 };
 
-export default PopularityChart;
+export default React.memo(PopularityChart);

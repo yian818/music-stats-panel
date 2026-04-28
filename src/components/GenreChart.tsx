@@ -105,4 +105,4 @@ const GenreChart: React.FC<GenreChartProps> = ({ data, loading = false }) => {
   );
 };
 
-export default GenreChart;
+export default React.memo(GenreChart);
