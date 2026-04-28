@@ -7,22 +7,19 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { GenreStat } from '../types';
-
-interface GenreChartProps {
-  data: GenreStat[];
-}
+import { GenreChartProps, CustomTooltipProps, PieLabelProps } from '../types';
+import LoadingSpinner from './LoadingSpinner';
 
 const COLORS = ['#1db954', '#8884d8', '#82ca9d', '#ffc658', '#ff8042'];
 
-const renderCustomizedLabel = ({
+const renderCustomizedLabel: React.FC<PieLabelProps> = ({
   cx,
   cy,
   midAngle,
   innerRadius,
   outerRadius,
   percent,
-}: any) => {
+}) => {
   const RADIAN = Math.PI / 180;
   const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
@@ -42,17 +39,18 @@ const renderCustomizedLabel = ({
   );
 };
 
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
   if (active && payload && payload.length) {
     return (
       <div style={{
         backgroundColor: '#1e1e1e',
         border: '1px solid #333',
-        borderRadius: '8px',
-        padding: '10px',
-        color: '#fff'
+        borderRadius: '12px',
+        padding: '12px 16px',
+        color: '#fff',
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
       }}>
-        <p style={{ margin: '4px 0', fontWeight: 'bold' }}>
+        <p style={{ margin: '4px 0', fontWeight: '600', fontSize: '0.875rem' }}>
           {payload[0].name}: {payload[0].value}%
         </p>
       </div>
@@ -61,21 +59,35 @@ const CustomTooltip = ({ active, payload }: any) => {
   return null;
 };
 
-const GenreChart: React.FC<GenreChartProps> = ({ data }) => {
+const GenreChart: React.FC<GenreChartProps> = ({ data, loading = false }) => {
+  if (loading) {
+    return <LoadingSpinner message="加载类型数据..." />;
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-state-icon">🎸</div>
+        <p className="empty-state-text">暂无音乐类型数据</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="chart-container">
+    <div className="chart-container chart-container-small">
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
+        <PieChart margin={{ top: 5, right: 0, bottom: 5, left: 0 }}>
           <Pie
             data={data}
             cx="50%"
-            cy="50%"
+            cy="45%"
             labelLine={false}
             label={renderCustomizedLabel}
-            outerRadius={100}
-            fill="#8884d8"
+            outerRadius={80}
+            innerRadius={40}
             dataKey="value"
             nameKey="name"
+            paddingAngle={2}
           >
             {data.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -83,8 +95,9 @@ const GenreChart: React.FC<GenreChartProps> = ({ data }) => {
           </Pie>
           <Tooltip content={<CustomTooltip />} />
           <Legend
-            wrapperStyle={{ color: '#b3b3b3' }}
-            formatter={(value) => <span style={{ color: '#b3b3b3' }}>{value}</span>}
+            wrapperStyle={{ color: '#b3b3b3', paddingTop: '10px', fontSize: '0.8125rem' }}
+            iconType="circle"
+            formatter={(value: string) => <span style={{ color: '#b3b3b3' }}>{value}</span>}
           />
         </PieChart>
       </ResponsiveContainer>
