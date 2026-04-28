@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
-import { Song } from './types';
-import { mockSongs, mockPlayStats, mockGenreStats, mockPopularityData, formatDuration, formatDurationToHours } from './data/mockData';
+import { useState, useMemo, useEffect } from 'react';
+import { Song, TabType, LoadingState } from './types';
+import { mockSongs, mockPlayStats, mockGenreStats, mockPopularityData } from './data/mockData';
 import SongList from './components/SongList';
 import PlayStatsChart from './components/PlayStatsChart';
 import PopularityChart from './components/PopularityChart';
@@ -8,8 +8,29 @@ import GenreChart from './components/GenreChart';
 import StatsSummary from './components/StatsSummary';
 
 function App() {
-  const [songs, setSongs] = useState<Song[]>(mockSongs);
-  const [activeTab, setActiveTab] = useState<string>('all');
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [activeTab, setActiveTab] = useState<TabType>('all');
+  const [loading, setLoading] = useState<LoadingState>({
+    songs: true,
+    playStats: true,
+    genreStats: true,
+    popularityData: true,
+  });
+
+  useEffect(() => {
+    const loadData = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      setSongs(mockSongs);
+      setLoading({
+        songs: false,
+        playStats: false,
+        genreStats: false,
+        popularityData: false,
+      });
+    };
+
+    loadData();
+  }, []);
 
   const toggleFavorite = (id: string) => {
     setSongs(prevSongs =>
@@ -42,6 +63,8 @@ function App() {
     return songs.filter(song => song.favorite).length;
   }, [songs]);
 
+  const isLoading = Object.values(loading).some(Boolean);
+
   return (
     <div className="container">
       <header className="header">
@@ -56,27 +79,33 @@ function App() {
         favoriteCount={favoriteCount}
       />
 
-      <div className="dashboard-grid">
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <h2>📊 本周播放统计</h2>
-          <PlayStatsChart data={mockPlayStats} />
+      <div className="charts-grid">
+        <div className="card">
+          <div className="card-header">
+            <h2>📊 本周播放统计</h2>
+          </div>
+          <PlayStatsChart data={mockPlayStats} loading={loading.playStats} />
         </div>
 
         <div className="card">
-          <h2>🎸 音乐类型分布</h2>
-          <GenreChart data={mockGenreStats} />
+          <div className="card-header">
+            <h2>🎸 音乐类型分布</h2>
+          </div>
+          <GenreChart data={mockGenreStats} loading={loading.genreStats} />
         </div>
       </div>
 
-      <div className="dashboard-grid">
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <h2>🎤 歌手热度排行</h2>
-          <PopularityChart data={mockPopularityData} />
+      <div className="charts-grid-2">
+        <div className="card">
+          <div className="card-header">
+            <h2>🎤 歌手热度排行</h2>
+          </div>
+          <PopularityChart data={mockPopularityData} loading={loading.popularityData} />
         </div>
       </div>
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+        <div className="card-header">
           <h2>🎼 歌曲列表</h2>
           <div className="tabs">
             <button
@@ -102,6 +131,7 @@ function App() {
         <SongList
           songs={filteredSongs}
           onToggleFavorite={toggleFavorite}
+          loading={loading.songs}
         />
       </div>
     </div>

@@ -1,17 +1,18 @@
 import React from 'react';
-import { Song } from '../types';
+import { SongListProps } from '../types';
 import { formatDuration } from '../data/mockData';
+import LoadingSpinner from './LoadingSpinner';
 
-interface SongListProps {
-  songs: Song[];
-  onToggleFavorite: (id: string) => void;
-}
+const SongList: React.FC<SongListProps> = ({ songs, onToggleFavorite, loading = false }) => {
+  if (loading) {
+    return <LoadingSpinner message="加载歌曲列表..." />;
+  }
 
-const SongList: React.FC<SongListProps> = ({ songs, onToggleFavorite }) => {
   if (songs.length === 0) {
     return (
-      <div className="loading">
-        <p>暂无歌曲数据</p>
+      <div className="empty-state">
+        <div className="empty-state-icon">🎶</div>
+        <p className="empty-state-text">暂无歌曲数据</p>
       </div>
     );
   }
@@ -25,8 +26,8 @@ const SongList: React.FC<SongListProps> = ({ songs, onToggleFavorite }) => {
             <div className="song-artist">{song.artist} · {song.genre}</div>
           </div>
           <div className="song-stats">
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', minWidth: '80px', textAlign: 'right' }}>
-              {song.playCount} 次播放
+            <div className="song-play-count">
+              {song.playCount.toLocaleString()} 次
             </div>
             <div className="song-duration">
               {formatDuration(song.duration)}
@@ -35,6 +36,7 @@ const SongList: React.FC<SongListProps> = ({ songs, onToggleFavorite }) => {
               className={`favorite-btn ${song.favorite ? 'active' : ''}`}
               onClick={() => onToggleFavorite(song.id)}
               title={song.favorite ? '取消收藏' : '添加收藏'}
+              aria-label={song.favorite ? '取消收藏' : '添加收藏'}
             >
               {song.favorite ? '❤️' : '🤍'}
             </button>

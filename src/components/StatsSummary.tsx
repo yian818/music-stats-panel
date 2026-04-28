@@ -1,12 +1,6 @@
 import React from 'react';
+import { StatsSummaryProps } from '../types';
 import { formatDurationToHours } from '../data/mockData';
-
-interface StatsSummaryProps {
-  totalSongs: number;
-  totalPlayCount: number;
-  totalDuration: number;
-  favoriteCount: number;
-}
 
 const StatsSummary: React.FC<StatsSummaryProps> = ({
   totalSongs,
@@ -14,31 +8,42 @@ const StatsSummary: React.FC<StatsSummaryProps> = ({
   totalDuration,
   favoriteCount,
 }) => {
+  const stats = [
+    {
+      icon: '🎵',
+      title: '总歌曲数',
+      value: totalSongs,
+      label: '首歌曲',
+    },
+    {
+      icon: '▶️',
+      title: '总播放次数',
+      value: totalPlayCount.toLocaleString(),
+      label: '次播放',
+    },
+    {
+      icon: '⏱️',
+      title: '总播放时长',
+      value: formatDurationToHours(totalDuration),
+      label: '听歌时长',
+    },
+    {
+      icon: '❤️',
+      title: '收藏歌曲',
+      value: favoriteCount,
+      label: '首收藏',
+    },
+  ];
+
   return (
     <div className="dashboard-grid">
-      <div className="card">
-        <h2>🎵 总歌曲数</h2>
-        <div className="stat-value">{totalSongs}</div>
-        <div className="stat-label">首歌曲</div>
-      </div>
-
-      <div className="card">
-        <h2>▶️ 总播放次数</h2>
-        <div className="stat-value">{totalPlayCount.toLocaleString()}</div>
-        <div className="stat-label">次播放</div>
-      </div>
-
-      <div className="card">
-        <h2>⏱️ 总播放时长</h2>
-        <div className="stat-value">{formatDurationToHours(totalDuration)}</div>
-        <div className="stat-label">听歌时长</div>
-      </div>
-
-      <div className="card">
-        <h2>❤️ 收藏歌曲</h2>
-        <div className="stat-value">{favoriteCount}</div>
-        <div className="stat-label">首收藏</div>
-      </div>
+      {stats.map((stat, index) => (
+        <div key={index} className="card stat-card">
+          <h2>{stat.icon} {stat.title}</h2>
+          <div className="stat-value">{stat.value}</div>
+          <div className="stat-label">{stat.label}</div>
+        </div>
+      ))}
     </div>
   );
 };
